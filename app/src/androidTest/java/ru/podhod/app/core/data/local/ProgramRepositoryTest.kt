@@ -181,7 +181,7 @@ class ProgramRepositoryTest {
     }
 
     @Test
-    fun restTimerAdjustsAndRecoversPausedWithWorkout() = runBlocking {
+    fun restTimerAdjustsAndKeepsItsDeadlineAfterProcessDeath() = runBlocking {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val dbName = "g3-rest-${UUID.randomUUID()}.db"
         val db = openDb(context, dbName)
@@ -207,18 +207,20 @@ class ProgramRepositoryTest {
 
             workouts.adjustRestTimer(sessionId, 30, nowWall = 110, nowElapsed = 6_000)
             assertEquals(115, db.restTimerDao().getForSession(sessionId)?.remainingSec)
+            val adjustedTimer = db.restTimerDao().getForSession(sessionId)!!
+            assertEquals(121_000L, adjustedTimer.deadlineElapsedRealtimeMs)
             workouts.recoverAfterProcessDeath(now = 120, elapsedRealtimeMs = 11_000)
-            val recoveredTimer = db.restTimerDao().getForSession(sessionId)!!
-            assertEquals("PAUSED", recoveredTimer.status)
-            assertEquals(110, recoveredTimer.remainingSec)
-            assertEquals("PAUSED", db.workoutSessionDao().getSession(sessionId)?.state)
-
+            assertEquals("ACTIVE", db.workoutSessionDao().getSession(sessionId)?.state)
+            assertEquals("RUNNING", adjustedTimer.status)
+            assertEquals(adjustedTimer, db.restTimerDao().getForSession(sessionId))
             workouts.recoverAfterProcessDeath(now = 125, elapsedRealtimeMs = 16_000)
-            assertEquals(110, db.restTimerDao().getForSession(sessionId)?.remainingSec)
+            assertEquals(adjustedTimer, db.restTimerDao().getForSession(sessionId))
+
+            workouts.pause(sessionId, now = 125, elapsedRealtimeMs = 16_000)
             workouts.resume(sessionId, now = 130, elapsedRealtimeMs = 17_000)
             val resumedTimer = db.restTimerDao().getForSession(sessionId)!!
             assertEquals("RUNNING", resumedTimer.status)
-            assertEquals(110, resumedTimer.remainingSec)
+            assertEquals(105, resumedTimer.remainingSec)
 
             workouts.skipRestTimer(sessionId)
             assertEquals(null, db.restTimerDao().getForSession(sessionId))

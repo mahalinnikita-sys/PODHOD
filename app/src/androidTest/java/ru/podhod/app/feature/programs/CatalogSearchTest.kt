@@ -2,6 +2,8 @@ package ru.podhod.app.feature.programs
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -43,7 +45,7 @@ class CatalogSearchTest {
         assertTrue(bounds.bottom - bounds.top in 48.dp..52.dp)
         listOf("Жим", "Грудь", "Штанга").forEach { query ->
             search.performTextInput(query)
-            composeRule.onNodeWithText("Жим").assertIsDisplayed()
+            composeRule.onNode(hasText("Жим") and !hasSetTextAction()).assertIsDisplayed()
             composeRule.onNodeWithText("Тяга").assertDoesNotExist()
             composeRule.onNodeWithContentDescription("Очистить поиск").performClick()
         }

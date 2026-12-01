@@ -3,9 +3,9 @@ package ru.podhod.app.feature.programs
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -45,9 +45,10 @@ class ProgramsScreenTest {
             }
         }
 
-        composeRule.onNodeWithTag("sequence-entry-entry-b-up").assertIsDisplayed().performClick()
+        composeRule.onNodeWithText("Очередь").performClick()
+        composeRule.onNodeWithTag("sequence-entry-entry-b-up").performScrollTo().assertIsDisplayed().performClick()
         assertEquals("entry-b" to -1, moved.get())
-        composeRule.onNodeWithTag("sequence-entry-entry-b-remove").assertIsDisplayed().performClick()
+        composeRule.onNodeWithTag("sequence-entry-entry-b-remove").performScrollTo().assertIsDisplayed().performClick()
         assertEquals("entry-b", removed.get())
     }
 
@@ -75,6 +76,8 @@ class ProgramsScreenTest {
             }
         }
 
+        composeRule.onNodeWithContentDescription("Действия · A · План").performClick()
+        composeRule.onNodeWithText("Изменить").performClick()
         composeRule.onNodeWithText("Параметры").performScrollTo().performClick()
         composeRule.onNodeWithTag("template-target-weight").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Сохранить").performClick()
@@ -96,7 +99,8 @@ class ProgramsScreenTest {
             }
         }
 
-        composeRule.onNodeWithText("Начать следующую").assertIsNotEnabled()
+        composeRule.onNodeWithText("Очередь").performClick()
+        composeRule.onNodeWithText("Начать следующую").performScrollTo().assertIsNotEnabled()
         composeRule.onNodeWithText("Добавь упражнения в этот шаблон, чтобы продолжить очередь.").assertIsDisplayed()
     }
 
