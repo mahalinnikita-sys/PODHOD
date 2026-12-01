@@ -6,6 +6,10 @@ on:
     branches: [main]
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Optional release tag to check out and verify
+        type: string
 
 permissions:
   contents: read
@@ -17,18 +21,24 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.release_tag && format('refs/tags/{0}', inputs.release_tag) || github.ref }}
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v5
-      - name: Install Android SDK
-        run: sdkmanager --install 'platforms;android-37.0' 'build-tools;36.0.0'
+      - name: Verify Android SDK on the runner
+        run: |
+          test -s "$ANDROID_HOME/platforms/android-37.0/android.jar"
+          test -x "$ANDROID_HOME/build-tools/36.0.0/aapt2"
       - name: Verify release tag
-        if: github.ref_type == 'tag'
+        if: github.ref_type == 'tag' || inputs.release_tag != ''
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
         run: |
           version="$(sed -nE 's/^[[:space:]]*versionName = "([^"]+)".*/\1/p' app/build.gradle.kts)"
-          if [[ -z "$version" || "$GITHUB_REF_NAME" != "v$version" ]]; then
+          if [[ -z "$version" || "$RELEASE_TAG" != "v$version" ]]; then
             echo "::error::Tag must match the app versionName (v$version)."
             exit 1
           fi
@@ -45,10 +55,12 @@ jobs:
           path: dist/
           if-no-files-found: error
       - name: Prepare release handoff
-        if: github.ref_type == 'tag'
+        if: github.ref_type == 'tag' || inputs.release_tag != ''
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
         run: |
           {
-            echo "### Release $GITHUB_REF_NAME is ready for local signing"
+            echo "### Release $RELEASE_TAG is ready for local signing"
             echo 'Upload the signed APK as `podhod-release.apk`. For beta tags, select Pre-release.'
-            echo "[Signing and publishing guide](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/docs/releases/RELEASE_SIGNING.md)"
+            echo "[Signing and publishing guide](https://github.com/$GITHUB_REPOSITORY/blob/$RELEASE_TAG/docs/releases/RELEASE_SIGNING.md)"
           } >> "$GITHUB_STEP_SUMMARY"
