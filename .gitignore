@@ -1,0 +1,50 @@
+# Android / Gradle
+.gradle/
+.gradle-user-home/
+.kotlin/
+build/
+**/build/
+local.properties
+.idea/
+*.iml
+.cxx/
+.externalNativeBuild/
+captures/
+
+# Local artifacts and signing
+*.apk
+*.aab
+SHA256SUMS.txt
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+*.properties.local
+keystore.properties
+private-signing/
+artifacts/pre-genz-backup/
+artifacts/**/*.zip
+
+# Personal data and private exports
+backups/
+exports/
+private/
+.env
+.env.*
+!.env.example
+*.backup.json
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+
+# Operating systems
+.DS_Store
+Thumbs.db
+
+# Do not ignore docs or Gradle wrapper when generated.

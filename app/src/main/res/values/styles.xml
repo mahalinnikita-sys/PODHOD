@@ -1,0 +1,16 @@
+<resources>
+    <style name="Theme.Podhod.Base" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">#BFD1AE</item>
+        <item name="android:navigationBarColor">#14191C</item>
+        <item name="android:statusBarColor">#14191C</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowBackground">#14191C</item>
+    </style>
+    <style name="Theme.Podhod" parent="Theme.Podhod.Base" />
+    <style name="PodhodRestWindowAnimation">
+        <item name="android:windowEnterAnimation">@anim/rest_enter</item>
+        <item name="android:windowExitAnimation">@anim/rest_exit</item>
+    </style>
+</resources>

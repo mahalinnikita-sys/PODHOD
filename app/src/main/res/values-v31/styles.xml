@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.Podhod" parent="Theme.Podhod.Base">
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowSplashScreenBackground">@color/podhod_brand_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/podhod_launcher_foreground</item>
+    </style>
+</resources>

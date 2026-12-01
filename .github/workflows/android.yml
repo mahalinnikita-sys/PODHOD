@@ -1,0 +1,54 @@
+name: Android APK
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  debug:
+    name: Test and build debug APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Install Android SDK
+        run: sdkmanager --install 'platforms;android-37.0' 'build-tools;36.0.0'
+      - name: Verify release tag
+        if: github.ref_type == 'tag'
+        run: |
+          version="$(sed -nE 's/^[[:space:]]*versionName = "([^"]+)".*/\1/p' app/build.gradle.kts)"
+          if [[ -z "$version" || "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "::error::Tag must match the app versionName (v$version)."
+            exit 1
+          fi
+      - name: Run unit tests, Lint, and assemble debug APK
+        run: bash ./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug :app:lintRelease :app:assembleDebug
+      - name: Prepare artifact
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug.apk dist/podhod-debug.apk
+          (cd dist && sha256sum podhod-debug.apk > podhod-debug.apk.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: podhod-debug
+          path: dist/
+          if-no-files-found: error
+      - name: Prepare release handoff
+        if: github.ref_type == 'tag'
+        run: |
+          {
+            echo "### Release $GITHUB_REF_NAME is ready for local signing"
+            echo 'Upload the signed APK as `podhod-release.apk`. For beta tags, select Pre-release.'
+            echo "[Signing and publishing guide](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/docs/releases/RELEASE_SIGNING.md)"
+          } >> "$GITHUB_STEP_SUMMARY"
